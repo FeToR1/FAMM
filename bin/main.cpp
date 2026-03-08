@@ -11,6 +11,8 @@
 #include <iostream>
 #include <llvm/Support/TargetSelect.h>
 #include <sstream>
+#include <filesystem>
+#include <stdexcept>
 
 
 using namespace antlr4;
@@ -49,7 +51,14 @@ int main(int argc, const char* argv[]) {
     CLIManager cli(argc, argv);
 
     const std::string& filename = cli.inputFile();
-    std::ifstream file(filename);
+    std::filesystem::path base_dir = std::filesystem::absolute("bin");
+    std::filesystem::path abs_path = std::filesystem::absolute(filename);
+
+    if (abs_path.string().find(base_dir.string()) != 0) {
+        std::cerr << "Denied: File must be inside " << base_dir << std::endl;
+        return 1;
+    }
+
     if (!file.is_open()) {
         std::cerr << "Error opening file: " << filename << std::endl;
         return 1;
